@@ -77,7 +77,8 @@ li .an{font-weight:bold}
 <main id="settings">
   <h1>フラッシュ暗算れんしゅう</h1>
   <section><h2>おすすめ設定</h2><div class="row" id="presets">
-    <button data-preset="0">初級</button><button data-preset="1">中級</button><button data-preset="2">上級</button></div></section>
+    <button data-preset="0">初級</button><button data-preset="1">中級</button><button data-preset="2">上級</button></div>
+    <p class="note" id="presetNote" aria-live="polite"></p></section>
   <section><h2>だれとやる？</h2><div class="row" data-key="who">
     <button data-v="solo">ひとりで</button><button data-v="group">みんなで</button></div>
     <p class="note" id="whoNote"></p></section>
@@ -204,6 +205,17 @@ function sync(){
     e.value = S[e.dataset.range];
     e.parentNode.querySelector("output").textContent = S[e.dataset.range] + e.dataset.unit;
   });
+  let chosen=-1;
+  PRESETS.forEach((p,i)=>{
+    const on = Object.keys(p).every(k=>S[k]===p[k]); if(on) chosen=i;
+    $(`[data-preset="${i}"]`).setAttribute("aria-pressed", String(on));
+  });
+  const P=PRESETS[chosen];
+  $("#presetNote").textContent = !P ? "押すと、けた数・問題数・時間がまとめて変わります。" :
+    `「${["初級","中級","上級"][chosen]}」にしました：${P.d1}けたと${P.d2}けた、${P.count}問、` +
+    (S.style==="flash" ? `数字1こ ${P.speed}秒` : `式を見せる ${P.show}秒`) +
+    (S.who==="group" ? `、書く時間 ${P.write}秒` : "") +
+    (S.style==="flash" && ["add","sub","mix"].includes(S.op) ? `、たし算・ひき算は${P.terms}こ` : "");
   const flash = S.style==="flash", addsub = ["add","sub","mix"].includes(S.op), many = flash && +S.terms>2;
   const onlyAddSub = S.op==="add"||S.op==="sub";
   $("#termsWrap").hidden = !(flash && addsub);
