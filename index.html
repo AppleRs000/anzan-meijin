@@ -33,7 +33,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 #stage .primary{background:#fff;color:#000;border-color:#fff}
 #progress{font-size:1.2rem}
 #view{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#big{white-space:nowrap;font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums;font-family:Arial,"BIZ UDPGothic",sans-serif}
+#big{white-space:pre;font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums;font-family:Arial,"BIZ UDPGothic",sans-serif}
 #caption{font-size:clamp(1.1rem,4vw,2rem);color:#ccc;margin:0}
 
 #stage .pad button.primary{font-size:1.25rem;padding:4px;white-space:nowrap;color:#000;background:#fff}
@@ -150,17 +150,18 @@ const hasCarry = (a,b) => { while(a&&b){ if(a%10+b%10>=10) return true; a=a/10|0
 const hasBorrow = (a,b) => { while(b){ if(a%10<b%10) return true; a=a/10|0; b=b/10|0; } return false; };
 const SIGN = {add:"＋",sub:"−",mul:"×",div:"÷"};
 
-function two(op,a,b,ans,r=null){
-  return {op, expr:`${a} ${SIGN[op]} ${b}`, parts:[String(a), SIGN[op]+b], ans, r};
+function two(op,a,b,ans,r=null,plain=false){
+  return {op, plain, expr:`${a} ${SIGN[op]} ${b}`, parts:plain?[String(a),String(b)]:[String(a), SIGN[op]+b], ans, r};
 }
 function makeOne(s){
   const op = s.op==="mix" ? pick(["add","sub","mul","div"]) : s.op;
+  const plain = s.op!=="mix" && op!=="div";
   const d1=+s.d1, d2=+s.d2, flash=s.style==="flash", k=flash?+s.terms:2;
   if((op==="add"||op==="sub") && k>2){
     const ns = Array.from({length:k}, ()=>num(d1));
-    if(op==="add") return {op, expr:ns.join(" ＋ "), parts:ns.map(String), ans:ns.reduce((x,y)=>x+y), r:null};
+    if(op==="add") return {op, plain, expr:ns.join(" ＋ "), parts:ns.map(String), ans:ns.reduce((x,y)=>x+y), r:null};
     const rest = ns.slice(1), sum = rest.reduce((x,y)=>x+y), extra = num(d1);
-    return {op, expr:[sum+extra,...rest].join(" − "), parts:[String(sum+extra),...rest.map(n=>"−"+n)], ans:extra, r:null};
+    return {op, plain, expr:[sum+extra,...rest].join(" − "), parts:[String(sum+extra),...rest.map(n=>(plain?"":"−")+n)], ans:extra, r:null};
   }
   if(op==="add"||op==="sub"){
     const test = op==="add" ? hasCarry : hasBorrow;
@@ -170,11 +171,11 @@ function makeOne(s){
       if(op==="sub" && a<b) [a,b]=[b,a];
       if(s.carry==="mix" || test(a,b)===(s.carry==="yes")) break;
     }
-    return two(op,a,b, op==="add"?a+b:a-b);
+    return two(op,a,b, op==="add"?a+b:a-b,null,plain);
   }
   if(op==="mul"){
     const a = d1===1?rnd(2,9):num(d1), b = d2===1?rnd(2,9):num(d2);
-    return two(op,a,b,a*b);
+    return two(op,a,b,a*b,null,plain);
   }
   const dd = Math.min(d2,d1), [lo,hi] = range(d1);
   const withRem = s.rem==="yes" || (s.rem==="mix" && Math.random()<0.5);
@@ -234,6 +235,7 @@ function sync(){
   if((S.op==="sub"||S.op==="mix") && !many && +S.d1<+S.d2) notes.push("ひき算は、大きい数から小さい数をひきます。");
   if((S.op==="sub"||S.op==="mix") && many) notes.push("点滅のひき算は、最初に大きい数が出ます。");
   if(S.op==="mix") notes.push("1問ごとに、＋−×÷のどれかが出ます。");
+  if(S.op==="add"||S.op==="sub"||S.op==="mul") notes.push("画面には数字だけが出ます（答え合わせの式には記号が出ます）。");
   $("#opNote").textContent = notes.join(" ");
   $("#whoNote").textContent = S.who==="group" ? "解答用紙に書きます。自動で次の問題へ進みます。" : "画面の数字ボタンで答えます。";
   try { localStorage.setItem("flashAnzan", JSON.stringify(S)); } catch(e) {}
@@ -287,8 +289,8 @@ function show(text, caption="", scale=1){
   $("#caption").textContent = caption;
   big.style.fontSize="100px"; big.textContent=text;
   if(!text) return;
-  const w=big.getBoundingClientRect().width;
-  big.style.fontSize = Math.min(100*view.clientWidth*0.94/w, view.clientHeight*0.55)*scale + "px";
+  const r=big.getBoundingClientRect();
+  big.style.fontSize = Math.min(100*view.clientWidth*0.94/r.width, 100*view.clientHeight*0.7/r.height, view.clientHeight*0.55)*scale + "px";
 }
 async function play(questions){
   audio = audio || (window.AudioContext ? new AudioContext() : null);
@@ -307,7 +309,7 @@ async function play(questions){
       $("#pauseBtn").hidden=false;
       show(`第${i+1}問`,"",0.5); beep(660,150); await wait(g,1200);
       show(""); await wait(g,400);
-      if(s.style==="expr"){ show(q.expr); await wait(g,s.show*1000); }
+      if(s.style==="expr"){ show(q.plain ? q.parts.join("\n") : q.expr); await wait(g,s.show*1000); }
       else for(const p of q.parts){
         const ms=s.speed*1000;
         show(p); beep(1000,50); await wait(g,ms*0.8);
