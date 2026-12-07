@@ -34,6 +34,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 #progress{font-size:1.2rem}
 #view{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #big{white-space:pre;font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums;font-family:Arial,"BIZ UDPGothic",sans-serif}
+#big.cue{color:#ffd54a}
+#view.cue{outline:6px dashed #ffd54a;outline-offset:-10px;border-radius:24px}
+#view.cue #caption{color:#ffd54a}
 #caption{font-size:clamp(1.1rem,4vw,2rem);color:#ccc;margin:0}
 
 #stage .pad button.primary{font-size:1.25rem;padding:4px;white-space:nowrap;color:#000;background:#fff}
@@ -284,8 +287,9 @@ function wait(g, ms){
     })();
   });
 }
-function show(text, caption="", scale=1){
+function show(text, caption="", scale=1, cue=false){
   const big=$("#big"), view=$("#view");
+  big.classList.toggle("cue",cue); view.classList.toggle("cue",cue);
   $("#caption").textContent = caption;
   big.style.fontSize="100px"; big.textContent=text;
   if(!text) return;
@@ -302,12 +306,12 @@ async function play(questions){
   navigator.wakeLock?.request("screen").then(l=>g.lock=l).catch(()=>{});
   try{
     $("#progress").textContent=`全${g.qs.length}問`;
-    for(const n of [3,2,1]){ show(String(n),"はじめます",0.7); beep(440); await wait(g,800); }
+    for(const n of [3,2,1]){ show(String(n),"じゅんび（問題ではありません）",0.7,true); beep(440); await wait(g,800); }
     for(let i=0;i<g.qs.length;i++){
       const q=g.qs[i], s=g.s;
       $("#progress").textContent=`第${i+1}問 ／ 全${g.qs.length}問`;
       $("#pauseBtn").hidden=false;
-      show(`第${i+1}問`,"",0.5); beep(660,150); await wait(g,1200);
+      show(`第${i+1}問`,"これから数字が出ます",0.5,true); beep(660,150); await wait(g,1200);
       show(""); await wait(g,400);
       if(s.style==="expr"){ show(q.plain ? q.parts.join("\n") : q.expr); await wait(g,s.show*1000); }
       else for(const p of q.parts){
@@ -317,7 +321,7 @@ async function play(questions){
       }
       show("");
       if(s.who==="group"){
-        for(let t=s.write;t>0;t--){ show(String(t),`(${i+1}) の答えを書きましょう`,0.5); await wait(g,1000); }
+        for(let t=s.write;t>0;t--){ show(String(t),`(${i+1}) の答えを書きましょう`,0.5,true); await wait(g,1000); }
       }else{
         $("#pauseBtn").hidden=true;
         const a = await ask(g,q);
@@ -325,12 +329,12 @@ async function play(questions){
         if(s.judge==="each"){
           const ok=isRight(q,a);
           beep(ok?1200:220, ok?200:350);
-          show(ok?"○ せいかい":"× ざんねん", ok?"":`答えは ${ansText(q)}`, 0.7);
+          show(ok?"○ せいかい":"× ざんねん", ok?"":`答えは ${ansText(q)}`, 0.7, true);
           await wait(g, ok?1000:2200);
         }
       }
     }
-    show("おわり","",0.6); beep(880,400); await wait(g,1200);
+    show("おわり","",0.6,true); beep(880,400); await wait(g,1200);
     finish(g);
   }catch(e){ if(e!==ABORT) throw e; }
 }
@@ -339,7 +343,7 @@ function ask(g,q){
     g.input={q:"", r:"", cur:"q", rem:q.r!==null, done:res};
     $("#answer").hidden=false;
     $("#slotR").hidden=$("#remText").hidden=!g.input.rem;
-    show("？","答えを入れて「けってい」",0.5);
+    show("？","答えを入れて「けってい」",0.5,true);
     drawSlots();
   });
 }
