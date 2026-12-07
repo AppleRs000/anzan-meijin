@@ -28,12 +28,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .bar .primary{flex:1;font-size:1.25rem}
 
 #stage{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;z-index:20;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-#stage header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0}
+#stage header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 8px 84px}
 #stage button{background:#000;color:#fff;border-color:#555}
 #stage .primary{background:#fff;color:#000;border-color:#fff}
 #progress{font-size:1.2rem}
+#stage .ctl{display:flex;gap:8px}
 #view{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-#big{white-space:pre;font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums;font-family:Arial,"BIZ UDPGothic",sans-serif}
+#big{white-space:pre;font-weight:bold;line-height:1.02;font-variant-numeric:tabular-nums;font-family:Arial,"BIZ UDPGothic",sans-serif}
 #big.cue{color:#ffd54a}
 #view.cue{outline:6px dashed #ffd54a;outline-offset:-10px;border-radius:24px}
 #view.cue #caption{color:#ffd54a}
@@ -114,7 +115,7 @@ li .an{font-weight:bold}
 <div class="bar" id="bar"><div class="row"><button id="printBtn">解答用紙を印刷</button><button class="primary" id="startBtn">スタート</button></div></div>
 
 <div id="stage" hidden>
-  <header><button id="quitBtn">やめる</button><span id="progress"></span><button id="pauseBtn">一時停止</button></header>
+  <header><span id="progress"></span><span class="ctl"><button id="pauseBtn">一時停止</button><button id="quitBtn">やめる</button></span></header>
   <div id="view"><div id="big" aria-live="assertive"></div><p id="caption"></p></div>
   <div id="answer" hidden>
     <div class="slots"><button class="slot" id="slotQ"></button><span id="remText">あまり</span><button class="slot" id="slotR"></button></div>
