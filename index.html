@@ -239,7 +239,7 @@ function sync(){
   if((S.op==="sub"||S.op==="mix") && !many && +S.d1<+S.d2) notes.push("ひき算は、大きい数から小さい数をひきます。");
   if((S.op==="sub"||S.op==="mix") && many) notes.push("点滅のひき算は、最初に大きい数が出ます。");
   if(S.op==="mix") notes.push("1問ごとに、＋−×÷のどれかが出ます。");
-  if(S.op==="add"||S.op==="sub"||S.op==="mul") notes.push("画面には数字だけが出ます（答え合わせの式には記号が出ます）。");
+  if(S.style==="flash" && (S.op==="add"||S.op==="sub"||S.op==="mul")) notes.push("点滅では数字だけが出ます（答え合わせの式には記号が出ます）。");
   $("#opNote").textContent = notes.join(" ");
   $("#whoNote").textContent = S.who==="group" ? "解答用紙に書きます。自動で次の問題へ進みます。" : "画面の数字ボタンで答えます。";
   try { localStorage.setItem("flashAnzan", JSON.stringify(S)); } catch(e) {}
@@ -314,7 +314,7 @@ async function play(questions){
       $("#pauseBtn").hidden=false;
       show(`第${i+1}問`,"これから数字が出ます",0.5,true); beep(660,150); await wait(g,1200);
       show(""); await wait(g,400);
-      if(s.style==="expr"){ show(q.plain ? q.parts.join("\n") : q.expr); await wait(g,s.show*1000); }
+      if(s.style==="expr"){ show(q.expr); await wait(g,s.show*1000); }
       else for(const p of q.parts){
         const ms=s.speed*1000;
         show(p); beep(1000,50); await wait(g,ms*0.8);
